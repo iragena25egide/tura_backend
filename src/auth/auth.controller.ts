@@ -17,24 +17,33 @@ export class AuthController {
     
     res.cookie('auth_token', access_token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      secure: true, // Required for cross-origin cookies
+      sameSite: 'none', // Required for cross-origin cookies
       maxAge: 24 * 60 * 60 * 1000, // 1 day
     });
 
-    return { message: 'Logged in successfully', user };
+    return { message: 'Logged in successfully', user, access_token };
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   async logout(@Res({ passthrough: true }) res: Response) {
-    res.clearCookie('auth_token');
+    res.clearCookie('auth_token', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
+    });
     return { message: 'Logged out successfully' };
   }
 
   @Get('me')
   async getProfile(@Req() req: Request) {
-    const token = req.cookies['auth_token'];
+    let token = req.cookies['auth_token'];
+    
+    if (!token && req.headers.authorization) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+    
     if (!token) {
       throw new UnauthorizedException();
     }

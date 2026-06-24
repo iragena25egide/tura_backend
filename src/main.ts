@@ -7,7 +7,7 @@ async function bootstrap() {
   
   app.use(cookieParser());
   app.enableCors({
-    origin: 'http://localhost:3000',
+    origin: process.env.FRONTEND_URL ? [process.env.FRONTEND_URL, 'http://localhost:3000'] : true,
     credentials: true,
   });
   
